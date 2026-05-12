@@ -66,6 +66,33 @@
       .ok { color: var(--ok); }
       .err { color: var(--err); }
       .muted { color: var(--muted); font-size: 13px; }
+
+      .divider {
+        border: none;
+        border-top: 1px solid var(--border);
+        margin: 16px 0;
+      }
+
+      .pay-btn {
+        width: 100%;
+        padding: 13px 12px;
+        margin: 8px 0 0;
+        border-radius: 10px;
+        border: 1px solid #2a7a4f;
+        background: linear-gradient(180deg, #1a5c3a, #124530);
+        color: #6ee7b7;
+        font-weight: 600;
+        font-size: 15px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        text-decoration: none;
+      }
+
+      .pay-btn:hover { filter: brightness(1.15); }
+      .pay-label { font-size: 12px; color: var(--muted); text-align: center; margin: 6px 0 0; }
     </style>
   </head>
   <body>
@@ -86,6 +113,13 @@
 
       <button id="submitBtn">Submit Scan</button>
       <p id="msg"></p>
+
+      <hr class="divider" />
+      <p class="muted" style="margin: 0 0 8px;">Want to pay for parking or redeem rewards?</p>
+      <a id="payBtn" class="pay-btn" href="https://www.paypal.com/webapps/mpp/accept-payments-online" target="_blank" rel="noopener noreferrer">
+        💳 Pay $20.00 AUD
+      </a>
+      <p class="pay-label">Placeholder — replace with your payment link before going live</p>
     </div>
 
     <script>
