@@ -6,83 +6,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
-      :root {
-        --bg: #0b1020;
-        --panel: #121a31;
-        --panel-soft: #192445;
-        --text: #e8ecff;
-        --muted: #9aa7cc;
-        --border: #2a3861;
-        --accent: #70b7ff;
-        --ok: #6ee7b7;
-        --warn: #f2c879;
-        --err: #ff8f8f;
-      }
-      body {
-        font-family: Arial, sans-serif;
-        max-width: 1100px;
-        margin: 24px auto;
-        padding: 0 12px 40px;
-        background: radial-gradient(circle at top, #182447 0%, var(--bg) 55%);
-        color: var(--text);
-      }
-      h1, h2 { margin: 8px 0 12px; }
-      .row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
-      .card {
-        border: 1px solid var(--border);
-        background: linear-gradient(180deg, var(--panel-soft), var(--panel));
-        border-radius: 12px;
-        padding: 12px 16px;
-        min-width: 160px;
-        box-shadow: 0 8px 20px rgba(0,0,0,0.3);
-      }
-      .card strong { font-size: 26px; display: block; }
-      .muted { color: var(--muted); font-size: 13px; }
-      button {
-        padding: 10px 14px;
-        border: 1px solid #3a5f9a;
-        border-radius: 8px;
-        cursor: pointer;
-        color: var(--text);
-        background: linear-gradient(180deg, #2b4d87, #233f70);
-      }
-      button:hover { filter: brightness(1.1); }
-      table {
-        width: 100%;
-        border-collapse: collapse;
-        margin-top: 8px;
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        overflow: hidden;
-        background: rgba(18,26,49,0.75);
-      }
-      th, td {
-        border-bottom: 1px solid rgba(42,56,97,0.65);
-        text-align: left;
-        padding: 9px 10px;
-        font-size: 13px;
-      }
-      th { background: rgba(35,63,112,0.55); color: #dce6ff; }
-      tr:hover td { background: rgba(42,56,97,0.26); }
-      .excess   { color: var(--warn); font-weight: 600; }
-      .shortage { color: var(--err);  font-weight: 600; }
-      .ok       { color: var(--ok);   font-weight: 600; }
-      .error    { color: var(--err);  margin-top: 8px; }
-      .badge {
-        display: inline-block;
-        padding: 2px 8px;
-        border-radius: 999px;
-        font-size: 11px;
-        font-weight: 600;
-        border: 1px solid var(--border);
-      }
-      .badge-good     { color: var(--ok);   border-color: #2a5a40; background: rgba(110,231,183,0.08); }
-      .badge-damaged  { color: var(--err);  border-color: #5a2a2a; background: rgba(255,143,143,0.08); }
-      .badge-cleaning { color: var(--warn); border-color: #5a4a2a; background: rgba(242,200,121,0.08); }
-      .badge-app      { color: var(--accent); border-color: #2a4a6a; background: rgba(112,183,255,0.08); }
-      .badge-staff    { color: var(--warn); border-color: #5a4a2a; background: rgba(242,200,121,0.08); }
-      .badge-restock  { color: #c4b5fd; border-color: #4a3a6a; background: rgba(196,181,253,0.08); }
-      .section-divider { border: none; border-top: 1px solid var(--border); margin: 28px 0 20px; }
+      :root { --bg:#0b1020;--panel:#121a31;--panel-soft:#192445;--text:#e8ecff;--muted:#9aa7cc;--border:#2a3861;--accent:#70b7ff;--ok:#6ee7b7;--warn:#f2c879;--err:#ff8f8f; }
+      body { font-family:Arial,sans-serif;max-width:1100px;margin:24px auto;padding:0 12px 40px;background:radial-gradient(circle at top,#182447 0%,var(--bg) 55%);color:var(--text); }
+      h1,h2{margin:8px 0 12px;} .row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px;}
+      .card{border:1px solid var(--border);background:linear-gradient(180deg,var(--panel-soft),var(--panel));border-radius:12px;padding:12px 16px;min-width:160px;box-shadow:0 8px 20px rgba(0,0,0,0.3);}
+      .card strong{font-size:26px;display:block;} .muted{color:var(--muted);font-size:13px;}
+      button{padding:10px 14px;border:1px solid #3a5f9a;border-radius:8px;cursor:pointer;color:var(--text);background:linear-gradient(180deg,#2b4d87,#233f70);}
+      button:hover{filter:brightness(1.1);}
+      table{width:100%;border-collapse:collapse;margin-top:8px;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:rgba(18,26,49,0.75);}
+      th,td{border-bottom:1px solid rgba(42,56,97,0.65);text-align:left;padding:9px 10px;font-size:13px;}
+      th{background:rgba(35,63,112,0.55);color:#dce6ff;} tr:hover td{background:rgba(42,56,97,0.26);}
+      .excess{color:var(--warn);font-weight:600;} .shortage{color:var(--err);font-weight:600;} .ok{color:var(--ok);font-weight:600;} .error{color:var(--err);margin-top:8px;}
+      .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;border:1px solid var(--border);}
+      .badge-good{color:var(--ok);border-color:#2a5a40;background:rgba(110,231,183,0.08);}
+      .badge-damaged{color:var(--err);border-color:#5a2a2a;background:rgba(255,143,143,0.08);}
+      .badge-cleaning{color:var(--warn);border-color:#5a4a2a;background:rgba(242,200,121,0.08);}
+      .badge-app{color:var(--accent);border-color:#2a4a6a;background:rgba(112,183,255,0.08);}
+      .badge-staff{color:var(--warn);border-color:#5a4a2a;background:rgba(242,200,121,0.08);}
+      .badge-restock{color:#c4b5fd;border-color:#4a3a6a;background:rgba(196,181,253,0.08);}
+      .section-divider{border:none;border-top:1px solid var(--border);margin:28px 0 20px;}
     </style>
   </head>
   <body>
@@ -91,188 +33,68 @@
     <button id="refreshBtn">↻ Refresh</button>
     <span id="status" class="muted" style="margin-left:10px;"></span>
     <p id="error" class="error"></p>
-
     <div class="row" id="kpis"></div>
-
-    <hr class="section-divider" />
-    <h2>Location Health</h2>
-    <table id="healthTable">
-      <thead><tr><th>Store</th><th>Zone</th><th>Location</th><th>Current</th><th>Min</th><th>Max</th><th>Status</th></tr></thead>
-      <tbody></tbody>
-    </table>
-
-    <hr class="section-divider" />
-    <h2>Latest Trolley Events</h2>
-    <table id="eventsTable">
-      <thead><tr><th>Time (AEST)</th><th>Trolley</th><th>User</th><th>Action</th><th>Location</th><th>Condition</th><th>Source</th></tr></thead>
-      <tbody></tbody>
-    </table>
-
-    <hr class="section-divider" />
-    <h2>Trolley Dwell Times</h2>
+    <hr class="section-divider"/><h2>Location Health</h2>
+    <table id="healthTable"><thead><tr><th>Store</th><th>Zone</th><th>Location</th><th>Current</th><th>Min</th><th>Max</th><th>Status</th></tr></thead><tbody></tbody></table>
+    <hr class="section-divider"/><h2>Latest Trolley Events</h2>
+    <table id="eventsTable"><thead><tr><th>Time (AEST)</th><th>Trolley</th><th>User</th><th>Action</th><th>Location</th><th>Condition</th><th>Source</th></tr></thead><tbody></tbody></table>
+    <hr class="section-divider"/><h2>Trolley Dwell Times</h2>
     <p class="muted">Time between pickup and dropoff for each trolley use.</p>
-    <table id="dwellTable">
-      <thead><tr><th>Trolley</th><th>User</th><th>Pickup Time</th><th>Dropoff Time</th><th>Dwell (mins)</th></tr></thead>
-      <tbody></tbody>
-    </table>
-
-    <hr class="section-divider" />
-    <h2>Reward Ledger</h2>
+    <table id="dwellTable"><thead><tr><th>Trolley</th><th>User</th><th>Pickup Time</th><th>Dropoff Time</th><th>Dwell (mins)</th></tr></thead><tbody></tbody></table>
+    <hr class="section-divider"/><h2>Reward Ledger</h2>
     <p class="muted">Points awarded to users for returning trolleys.</p>
-    <table id="rewardTable">
-      <thead><tr><th>User</th><th>Trolley</th><th>Points</th><th>Reason</th><th>Awarded At</th></tr></thead>
-      <tbody></tbody>
-    </table>
-
-    <hr class="section-divider" />
-    <h2>Restock Events</h2>
+    <table id="rewardTable"><thead><tr><th>User</th><th>Trolley</th><th>Points</th><th>Reason</th><th>Awarded At</th></tr></thead><tbody></tbody></table>
+    <hr class="section-divider"/><h2>Restock Events</h2>
     <p class="muted">Bulk trolley movements logged by staff.</p>
-    <table id="restockTable">
-      <thead><tr><th>Location</th><th>Trolleys Moved</th><th>Staff ID</th><th>Notes</th><th>Time</th></tr></thead>
-      <tbody></tbody>
-    </table>
-
-    <hr class="section-divider" />
-    <h2>Redistribution Suggestions</h2>
+    <table id="restockTable"><thead><tr><th>Location</th><th>Trolleys Moved</th><th>Staff ID</th><th>Notes</th><th>Time</th></tr></thead><tbody></tbody></table>
+    <hr class="section-divider"/><h2>Redistribution Suggestions</h2>
     <p class="muted">Suggested trolley moves from excess to shortage locations.</p>
-    <table id="redistributionTable">
-      <thead><tr><th>From (Excess)</th><th>To (Shortage)</th><th>Suggested Move Count</th></tr></thead>
-      <tbody></tbody>
-    </table>
-
+    <table id="redistributionTable"><thead><tr><th>From (Excess)</th><th>To (Shortage)</th><th>Suggested Move Count</th></tr></thead><tbody></tbody></table>
     <script>
-      const SUPABASE_URL      = "https://dbthgabkkgbatzqmflzb.supabase.co";
-      const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRidGhnYWJra2diYXR6cW1mbHpiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg1Mjc5NTAsImV4cCI6MjA5NDEwMzk1MH0.Icoi5ugxjZUxw-PryY6p-W_5i5aYlc44Xqms1nYpdVU";
-      const client = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-      const statusEl = document.getElementById("status");
-      const errorEl  = document.getElementById("error");
-
-      function fmt(ts) {
-        if (!ts) return "-";
-        return new Date(ts).toLocaleString("en-AU", { timeZone: "Australia/Melbourne" });
-      }
-
-      function statusTag(r) {
-        if (r.shortage_below_min > 0) return `<span class="shortage">Shortage (${r.shortage_below_min})</span>`;
-        if (r.excess_over_max   > 0) return `<span class="excess">Excess (+${r.excess_over_max})</span>`;
-        return `<span class="ok">Balanced</span>`;
-      }
-
-      function conditionBadge(v) {
-        if (!v) return "-";
-        const cls = v === "good" ? "badge-good" : v === "damaged" ? "badge-damaged" : "badge-cleaning";
-        return `<span class="badge ${cls}">${v}</span>`;
-      }
-
-      function sourceBadge(v) {
-        if (!v) return "-";
-        const cls   = v === "app_user" ? "badge-app" : v === "staff_manual" ? "badge-staff" : "badge-restock";
-        const label = v === "app_user" ? "app" : v === "staff_manual" ? "staff" : "bulk";
-        return `<span class="badge ${cls}">${label}</span>`;
-      }
-
-      function renderKpis(health, events, rewards) {
-        const activeLocations = health.filter(r => r.is_active).length;
-        const shortages       = health.filter(r => r.shortage_below_min > 0).length;
-        const excesses        = health.filter(r => r.excess_over_max   > 0).length;
-        const totalTracked    = health.reduce((s, r) => s + Number(r.current_trolley_count || 0), 0);
-        const totalPoints     = rewards.reduce((s, r) => s + Number(r.points || 0), 0);
-        const eventsToday     = events.filter(r => new Date(r.event_ts).toDateString() === new Date().toDateString()).length;
-        document.getElementById("kpis").innerHTML = `
-          <div class="card"><strong>${activeLocations}</strong><div class="muted">Active Locations</div></div>
-          <div class="card"><strong>${totalTracked}</strong><div class="muted">Trolleys Tracked</div></div>
-          <div class="card"><strong>${shortages}</strong><div class="muted">Shortage Locations</div></div>
-          <div class="card"><strong>${excesses}</strong><div class="muted">Excess Locations</div></div>
-          <div class="card"><strong>${eventsToday}</strong><div class="muted">Events Today</div></div>
-          <div class="card"><strong>${totalPoints} pts</strong><div class="muted">Rewards Awarded</div></div>`;
-      }
-
-      function renderHealth(rows) {
-        document.querySelector("#healthTable tbody").innerHTML = rows.map(r => `
-          <tr><td>${r.store_code||"-"}</td><td>${r.zone||"-"}</td><td>${r.location_name}</td>
-          <td>${r.current_trolley_count}</td><td>${r.target_min}</td><td>${r.target_max}</td>
-          <td>${statusTag(r)}</td></tr>`).join("");
-      }
-
-      function renderEvents(rows) {
-        document.querySelector("#eventsTable tbody").innerHTML = rows.map(r => `
-          <tr><td>${fmt(r.event_ts)}</td><td>${r.trolley_id}</td><td>${r.user_id}</td>
-          <td><strong>${r.action}</strong></td><td>${r.location_id}</td>
-          <td>${conditionBadge(r.condition)}</td><td>${sourceBadge(r.source)}</td></tr>`).join("");
-      }
-
-      function renderDwell(rows) {
-        document.querySelector("#dwellTable tbody").innerHTML = rows.length
-          ? rows.map(r => `<tr><td>${r.trolley_id}</td><td>${r.user_id}</td>
-              <td>${fmt(r.pickup_ts)}</td><td>${fmt(r.dropoff_ts)}</td>
-              <td><strong>${r.dwell_minutes} min</strong></td></tr>`).join("")
-          : `<tr><td colspan="5" class="muted">No dwell time data yet.</td></tr>`;
-      }
-
-      function renderRewards(rows) {
-        document.querySelector("#rewardTable tbody").innerHTML = rows.length
-          ? rows.map(r => `<tr><td>${r.user_id}</td><td>${r.trolley_id}</td>
-              <td><span class="ok">+${r.points} pts</span></td>
-              <td>${r.reason}</td><td>${fmt(r.created_at)}</td></tr>`).join("")
-          : `<tr><td colspan="5" class="muted">No rewards awarded yet.</td></tr>`;
-      }
-
-      function renderRestock(rows) {
-        document.querySelector("#restockTable tbody").innerHTML = rows.length
-          ? rows.map(r => `<tr><td>${r.location_id}</td><td>${r.trolley_count}</td>
-              <td>${r.staff_id}</td><td>${r.notes||"-"}</td><td>${fmt(r.event_ts)}</td></tr>`).join("")
-          : `<tr><td colspan="5" class="muted">No restock events logged yet.</td></tr>`;
-      }
-
-      function renderRedistribution(health) {
-        const ex = health.filter(r => Number(r.excess_over_max)   > 0).map(r => ({ name: `${r.store_code} - ${r.location_name}`, count: Number(r.excess_over_max) }));
-        const sh = health.filter(r => Number(r.shortage_below_min) > 0).map(r => ({ name: `${r.store_code} - ${r.location_name}`, count: Number(r.shortage_below_min) }));
-        const suggestions = [];
-        let i = 0, j = 0;
-        while (i < ex.length && j < sh.length) {
-          const move = Math.min(ex[i].count, sh[j].count);
-          if (move > 0) suggestions.push({ from: ex[i].name, to: sh[j].name, count: move });
-          ex[i].count -= move; sh[j].count -= move;
-          if (ex[i].count === 0) i++;
-          if (sh[j].count === 0) j++;
-        }
-        document.querySelector("#redistributionTable tbody").innerHTML = suggestions.length
-          ? suggestions.map(s => `<tr><td>${s.from}</td><td>${s.to}</td><td>${s.count}</td></tr>`).join("")
-          : `<tr><td colspan="3" class="ok">No moves needed. All locations balanced.</td></tr>`;
-      }
-
-      async function loadDashboard() {
-        errorEl.textContent = "";
-        statusEl.textContent = "Loading...";
-        const [
-          { data: health,  error: e1 },
-          { data: events,  error: e2 },
-          { data: dwell,   error: e3 },
-          { data: rewards, error: e4 },
-          { data: restock, error: e5 }
-        ] = await Promise.all([
+      const SUPABASE_URL="https://dbthgabkkgbatzqmflzb.supabase.co";
+      const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRidGhnYWJra2diYXR6cW1mbHpiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg1Mjc5NTAsImV4cCI6MjA5NDEwMzk1MH0.Icoi5ugxjZUxw-PryY6p-W_5i5aYlc44Xqms1nYpdVU";
+      const client=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+      const statusEl=document.getElementById("status"),errorEl=document.getElementById("error");
+      function fmt(ts){if(!ts)return"-";return new Date(ts).toLocaleString("en-AU",{timeZone:"Australia/Melbourne"});}
+      function statusTag(r){if(r.shortage_below_min>0)return`<span class="shortage">Shortage (${r.shortage_below_min})</span>`;if(r.excess_over_max>0)return`<span class="excess">Excess (+${r.excess_over_max})</span>`;return`<span class="ok">Balanced</span>`;}
+      function conditionBadge(v){if(!v)return"-";const cls=v==="good"?"badge-good":v==="damaged"?"badge-damaged":"badge-cleaning";return`<span class="badge ${cls}">${v}</span>`;}
+      function sourceBadge(v){if(!v)return"-";const cls=v==="app_user"?"badge-app":v==="staff_manual"?"badge-staff":"badge-restock";const label=v==="app_user"?"app":v==="staff_manual"?"staff":"bulk";return`<span class="badge ${cls}">${label}</span>`;}
+      function renderKpis(h,e,r){
+        document.getElementById("kpis").innerHTML=`
+          <div class="card"><strong>${h.filter(x=>x.is_active).length}</strong><div class="muted">Active Locations</div></div>
+          <div class="card"><strong>${h.reduce((s,x)=>s+Number(x.current_trolley_count||0),0)}</strong><div class="muted">Trolleys Tracked</div></div>
+          <div class="card"><strong>${h.filter(x=>x.shortage_below_min>0).length}</strong><div class="muted">Shortage Locations</div></div>
+          <div class="card"><strong>${h.filter(x=>x.excess_over_max>0).length}</strong><div class="muted">Excess Locations</div></div>
+          <div class="card"><strong>${e.filter(x=>new Date(x.event_ts).toDateString()===new Date().toDateString()).length}</strong><div class="muted">Events Today</div></div>
+          <div class="card"><strong>${r.reduce((s,x)=>s+Number(x.points||0),0)} pts</strong><div class="muted">Rewards Awarded</div></div>`;}
+      function renderHealth(rows){document.querySelector("#healthTable tbody").innerHTML=rows.map(r=>`<tr><td>${r.store_code||"-"}</td><td>${r.zone||"-"}</td><td>${r.location_name}</td><td>${r.current_trolley_count}</td><td>${r.target_min}</td><td>${r.target_max}</td><td>${statusTag(r)}</td></tr>`).join("");}
+      function renderEvents(rows){document.querySelector("#eventsTable tbody").innerHTML=rows.map(r=>`<tr><td>${fmt(r.event_ts)}</td><td>${r.trolley_id}</td><td>${r.user_id}</td><td><strong>${r.action}</strong></td><td>${r.location_id}</td><td>${conditionBadge(r.condition)}</td><td>${sourceBadge(r.source)}</td></tr>`).join("");}
+      function renderDwell(rows){document.querySelector("#dwellTable tbody").innerHTML=rows.length?rows.map(r=>`<tr><td>${r.trolley_id}</td><td>${r.user_id}</td><td>${fmt(r.pickup_ts)}</td><td>${fmt(r.dropoff_ts)}</td><td><strong>${r.dwell_minutes} min</strong></td></tr>`).join(""):`<tr><td colspan="5" class="muted">No dwell time data yet.</td></tr>`;}
+      function renderRewards(rows){document.querySelector("#rewardTable tbody").innerHTML=rows.length?rows.map(r=>`<tr><td>${r.user_id}</td><td>${r.trolley_id}</td><td><span class="ok">+${r.points} pts</span></td><td>${r.reason}</td><td>${fmt(r.created_at)}</td></tr>`).join(""):`<tr><td colspan="5" class="muted">No rewards yet.</td></tr>`;}
+      function renderRestock(rows){document.querySelector("#restockTable tbody").innerHTML=rows.length?rows.map(r=>`<tr><td>${r.location_id}</td><td>${r.trolley_count}</td><td>${r.staff_id}</td><td>${r.notes||"-"}</td><td>${fmt(r.event_ts)}</td></tr>`).join(""):`<tr><td colspan="5" class="muted">No restock events yet.</td></tr>`;}
+      function renderRedistribution(h){
+        const ex=h.filter(r=>Number(r.excess_over_max)>0).map(r=>({name:`${r.store_code} - ${r.location_name}`,count:Number(r.excess_over_max)}));
+        const sh=h.filter(r=>Number(r.shortage_below_min)>0).map(r=>({name:`${r.store_code} - ${r.location_name}`,count:Number(r.shortage_below_min)}));
+        const s=[];let i=0,j=0;
+        while(i<ex.length&&j<sh.length){const m=Math.min(ex[i].count,sh[j].count);if(m>0)s.push({from:ex[i].name,to:sh[j].name,count:m});ex[i].count-=m;sh[j].count-=m;if(ex[i].count===0)i++;if(sh[j].count===0)j++;}
+        document.querySelector("#redistributionTable tbody").innerHTML=s.length?s.map(x=>`<tr><td>${x.from}</td><td>${x.to}</td><td>${x.count}</td></tr>`).join(""):`<tr><td colspan="3" class="ok">No moves needed.</td></tr>`;}
+      async function loadDashboard(){
+        errorEl.textContent="";statusEl.textContent="Loading...";
+        const [{data:h,error:e1},{data:e,error:e2},{data:d,error:e3},{data:r,error:e4},{data:rs,error:e5}]=await Promise.all([
           client.from("vw_location_health").select("*").order("store_code").order("location_name"),
-          client.from("trolley_events").select("event_ts,trolley_id,user_id,action,location_id,condition,source").order("event_ts", { ascending: false }).limit(20),
-          client.from("trolley_dwell_times").select("trolley_id,user_id,pickup_ts,dropoff_ts,dwell_minutes").order("dropoff_ts", { ascending: false }).limit(20),
-          client.from("reward_ledger").select("user_id,trolley_id,points,reason,created_at").order("created_at", { ascending: false }).limit(20),
-          client.from("restock_events").select("location_id,trolley_count,staff_id,notes,event_ts").order("event_ts", { ascending: false }).limit(20)
+          client.from("trolley_events").select("event_ts,trolley_id,user_id,action,location_id,condition,source").order("event_ts",{ascending:false}).limit(20),
+          client.from("trolley_dwell_times").select("trolley_id,user_id,pickup_ts,dropoff_ts,dwell_minutes").order("dropoff_ts",{ascending:false}).limit(20),
+          client.from("reward_ledger").select("user_id,trolley_id,points,reason,created_at").order("created_at",{ascending:false}).limit(20),
+          client.from("restock_events").select("location_id,trolley_count,staff_id,notes,event_ts").order("event_ts",{ascending:false}).limit(20)
         ]);
-        const err = e1||e2||e3||e4||e5;
-        if (err) { errorEl.textContent = "Error: " + err.message; statusEl.textContent = ""; return; }
-        renderKpis(health||[], events||[], rewards||[]);
-        renderHealth(health||[]);
-        renderEvents(events||[]);
-        renderDwell(dwell||[]);
-        renderRewards(rewards||[]);
-        renderRestock(restock||[]);
-        renderRedistribution(health||[]);
-        statusEl.textContent = `Last updated: ${new Date().toLocaleTimeString("en-AU", { timeZone: "Australia/Melbourne" })}`;
+        const err=e1||e2||e3||e4||e5;
+        if(err){errorEl.textContent="Error: "+err.message;statusEl.textContent="";return;}
+        renderKpis(h||[],e||[],r||[]);renderHealth(h||[]);renderEvents(e||[]);renderDwell(d||[]);renderRewards(r||[]);renderRestock(rs||[]);renderRedistribution(h||[]);
+        statusEl.textContent=`Last updated: ${new Date().toLocaleTimeString("en-AU",{timeZone:"Australia/Melbourne"})}`;
       }
-
-      document.getElementById("refreshBtn").addEventListener("click", loadDashboard);
+      document.getElementById("refreshBtn").addEventListener("click",loadDashboard);
       loadDashboard();
-      setInterval(loadDashboard, 15000);
+      setInterval(loadDashboard,15000);
     </script>
   </body>
 </html>
