@@ -1,0 +1,283 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Trolley Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+      :root {
+        --bg: #0b1020;
+        --panel: #121a31;
+        --panel-soft: #192445;
+        --text: #e8ecff;
+        --muted: #9aa7cc;
+        --border: #2a3861;
+        --accent: #70b7ff;
+        --ok: #6ee7b7;
+        --warn: #f2c879;
+        --err: #ff8f8f;
+      }
+
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 1040px;
+        margin: 24px auto;
+        padding: 0 12px 20px;
+        background: radial-gradient(circle at top, #182447 0%, var(--bg) 55%);
+        color: var(--text);
+      }
+
+      h1, h2 { margin: 8px 0 12px; }
+      .row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+
+      .card {
+        border: 1px solid var(--border);
+        background: linear-gradient(180deg, var(--panel-soft), var(--panel));
+        border-radius: 12px;
+        padding: 12px;
+        min-width: 180px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+      }
+
+      .muted { color: var(--muted); font-size: 13px; }
+
+      button {
+        padding: 10px 14px;
+        border: 1px solid #3a5f9a;
+        border-radius: 8px;
+        cursor: pointer;
+        color: var(--text);
+        background: linear-gradient(180deg, #2b4d87, #233f70);
+      }
+
+      button:hover { filter: brightness(1.1); }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 8px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        overflow: hidden;
+        background: rgba(18, 26, 49, 0.75);
+      }
+
+      th, td {
+        border-bottom: 1px solid rgba(42, 56, 97, 0.65);
+        text-align: left;
+        padding: 9px;
+        font-size: 14px;
+      }
+
+      th {
+        background: rgba(35, 63, 112, 0.55);
+        color: #dce6ff;
+      }
+
+      tr:hover td { background: rgba(42, 56, 97, 0.26); }
+      .excess { color: var(--warn); font-weight: 600; }
+      .shortage { color: var(--err); font-weight: 600; }
+      .ok { color: var(--ok); font-weight: 600; }
+      .error { color: var(--err); margin-top: 8px; }
+      .pill { display: inline-block; border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; margin: 4px 6px 0 0; font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <h1>Trolley Operations Dashboard</h1>
+    <p class="muted">Shows location balance and latest trolley events.</p>
+    <button id="refreshBtn">Refresh</button>
+    <span id="status" class="muted"></span>
+    <p id="error" class="error"></p>
+
+    <div class="row" id="kpis"></div>
+
+    <h2>Location Health</h2>
+    <table id="healthTable">
+      <thead>
+        <tr>
+          <th>Store</th>
+          <th>Zone</th>
+          <th>Location</th>
+          <th>Current</th>
+          <th>Target Min</th>
+          <th>Target Max</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <h2>Latest Events</h2>
+    <table id="eventsTable">
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Trolley</th>
+          <th>User</th>
+          <th>Action</th>
+          <th>Location ID</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <h2>Redistribution Suggestions</h2>
+    <p class="muted">Suggested trolley moves from excess locations to shortage locations.</p>
+    <table id="redistributionTable">
+      <thead>
+        <tr>
+          <th>From (Excess)</th>
+          <th>To (Shortage)</th>
+          <th>Suggested Move Count</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <script>
+      // Replace with your publishable key.
+      const SUPABASE_URL = "https://dbthgabkkgbatzqmflzb.supabase.co";
+      const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRidGhnYWJra2diYXR6cW1mbHpiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg1Mjc5NTAsImV4cCI6MjA5NDEwMzk1MH0.Icoi5ugxjZUxw-PryY6p-W_5i5aYlc44Xqms1nYpdVU";
+      const client = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+      const kpisEl = document.getElementById("kpis");
+      const healthBody = document.querySelector("#healthTable tbody");
+      const eventsBody = document.querySelector("#eventsTable tbody");
+      const statusEl = document.getElementById("status");
+      const errorEl = document.getElementById("error");
+      const refreshBtn = document.getElementById("refreshBtn");
+      const redistributionBody = document.querySelector("#redistributionTable tbody");
+
+      function formatTs(ts) {
+        if (!ts) return "-";
+        return new Date(ts).toLocaleString();
+      }
+
+      function statusTag(row) {
+        if (row.shortage_below_min > 0) return `<span class="shortage">Shortage (${row.shortage_below_min})</span>`;
+        if (row.excess_over_max > 0) return `<span class="excess">Excess (+${row.excess_over_max})</span>`;
+        return `<span class="ok">Balanced</span>`;
+      }
+
+      function renderKpis(healthRows, eventRows) {
+        const activeLocations = healthRows.filter(r => r.is_active).length;
+        const shortages = healthRows.filter(r => r.shortage_below_min > 0).length;
+        const excesses = healthRows.filter(r => r.excess_over_max > 0).length;
+        const totalTracked = healthRows.reduce((sum, r) => sum + Number(r.current_trolley_count || 0), 0);
+        const eventsToday = eventRows.filter(r => {
+          const d = new Date(r.event_ts);
+          const now = new Date();
+          return d.toDateString() === now.toDateString();
+        }).length;
+
+        kpisEl.innerHTML = `
+          <div class="card"><strong>${activeLocations}</strong><div class="muted">Active Locations</div></div>
+          <div class="card"><strong>${totalTracked}</strong><div class="muted">Trolleys Tracked</div></div>
+          <div class="card"><strong>${shortages}</strong><div class="muted">Shortage Locations</div></div>
+          <div class="card"><strong>${excesses}</strong><div class="muted">Excess Locations</div></div>
+          <div class="card"><strong>${eventsToday}</strong><div class="muted">Events Today</div></div>
+        `;
+      }
+
+      function renderHealth(rows) {
+        healthBody.innerHTML = rows.map(row => `
+          <tr>
+            <td>${row.store_code || "-"}</td>
+            <td>${row.zone || "-"}</td>
+            <td>${row.location_name}</td>
+            <td>${row.current_trolley_count}</td>
+            <td>${row.target_min}</td>
+            <td>${row.target_max}</td>
+            <td>${statusTag(row)}</td>
+          </tr>
+        `).join("");
+      }
+
+      function renderEvents(rows) {
+        eventsBody.innerHTML = rows.map(row => `
+          <tr>
+            <td>${formatTs(row.event_ts)}</td>
+            <td>${row.trolley_id}</td>
+            <td>${row.user_id}</td>
+            <td>${row.action}</td>
+            <td>${row.location_id}</td>
+          </tr>
+        `).join("");
+      }
+
+      function renderRedistributionSuggestions(healthRows) {
+        const excesses = healthRows
+          .filter(r => Number(r.excess_over_max) > 0)
+          .map(r => ({
+            name: `${r.store_code || "STORE"} - ${r.location_name}`,
+            count: Number(r.excess_over_max)
+          }));
+
+        const shortages = healthRows
+          .filter(r => Number(r.shortage_below_min) > 0)
+          .map(r => ({
+            name: `${r.store_code || "STORE"} - ${r.location_name}`,
+            count: Number(r.shortage_below_min)
+          }));
+
+        const suggestions = [];
+        let i = 0;
+        let j = 0;
+        while (i < excesses.length && j < shortages.length) {
+          const moveCount = Math.min(excesses[i].count, shortages[j].count);
+          if (moveCount > 0) {
+            suggestions.push({
+              from: excesses[i].name,
+              to: shortages[j].name,
+              count: moveCount
+            });
+          }
+          excesses[i].count -= moveCount;
+          shortages[j].count -= moveCount;
+          if (excesses[i].count === 0) i += 1;
+          if (shortages[j].count === 0) j += 1;
+        }
+
+        if (suggestions.length === 0) {
+          redistributionBody.innerHTML = `<tr><td colspan="3" class="ok">No moves needed. All locations are balanced.</td></tr>`;
+          return;
+        }
+
+        redistributionBody.innerHTML = suggestions.map(s => `
+          <tr>
+            <td>${s.from}</td>
+            <td>${s.to}</td>
+            <td>${s.count}</td>
+          </tr>
+        `).join("");
+      }
+
+      async function loadDashboard() {
+        errorEl.textContent = "";
+        statusEl.textContent = "Loading...";
+
+        const [{ data: healthRows, error: healthErr }, { data: eventRows, error: eventErr }] = await Promise.all([
+          client.from("vw_location_health").select("*").order("store_code", { ascending: true }).order("location_name", { ascending: true }),
+          client.from("trolley_events").select("event_ts,trolley_id,user_id,action,location_id").order("event_ts", { ascending: false }).limit(20)
+        ]);
+
+        if (healthErr || eventErr) {
+          errorEl.textContent = `Error: ${healthErr?.message || eventErr?.message}`;
+          statusEl.textContent = "";
+          return;
+        }
+
+        renderKpis(healthRows || [], eventRows || []);
+        renderHealth(healthRows || []);
+        renderEvents(eventRows || []);
+        renderRedistributionSuggestions(healthRows || []);
+        statusEl.textContent = `Last updated: ${new Date().toLocaleTimeString()}`;
+      }
+
+      refreshBtn.addEventListener("click", loadDashboard);
+      loadDashboard();
+      setInterval(loadDashboard, 15000);
+    </script>
+  </body>
+</html>
